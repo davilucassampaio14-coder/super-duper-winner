@@ -1,0 +1,69 @@
+name: Ultimate AnyDesk Cloud PC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 4320
+
+    steps:
+
+      - name: Optimize Windows
+        shell: powershell
+        run: |
+          powercfg -setactive SCHEME_MIN
+          reg add "HKCU\Control Panel\Desktop" /v MenuShowDelay /t REG_SZ /d 0 /f
+          reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v Win32PrioritySeparation /t REG_DWORD /d 38 /f
+          Set-MpPreference -DisableRealtimeMonitoring $true
+
+      - name: Install Gaming Apps
+        shell: powershell
+        run: |
+          choco install googlechrome -y
+          choco install steam -y
+          choco install discord -y
+          choco install 7zip -y
+          choco install directx -y
+          choco install vcredist140 -y
+
+      - name: Download AnyDesk
+        shell: powershell
+        run: |
+          Invoke-WebRequest https://download.anydesk.com/AnyDesk.exe -OutFile AnyDesk.exe
+
+      - name: Install AnyDesk
+        shell: powershell
+        run: |
+          Start-Process .\AnyDesk.exe -ArgumentList "--install C:\AnyDesk --start-with-win --silent" -Wait
+
+      - name: Start AnyDesk Service
+        shell: powershell
+        run: |
+          Start-Service AnyDesk
+          Start-Sleep -Seconds 15
+
+      - name: Configure Password
+        shell: powershell
+        run: |
+          echo DVX123456 | & "C:\AnyDesk\AnyDesk.exe" --set-password
+
+      - name: Launch AnyDesk
+        shell: powershell
+        run: |
+          Start-Process "C:\AnyDesk\AnyDesk.exe"
+          Start-Sleep -Seconds 20
+
+      - name: Show AnyDesk ID
+        shell: powershell
+        run: |
+          & "C:\AnyDesk\AnyDesk.exe" --get-id
+
+      - name: Keep VM Alive
+        shell: powershell
+        run: |
+          while ($true) {
+            Write-Host "Ultimate Cloud PC Running..."
+            Start-Sleep -Seconds 300
+          }
